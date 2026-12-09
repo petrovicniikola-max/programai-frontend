@@ -227,6 +227,9 @@ export interface NewGrowthDevice {
   serialNo: string;
   name: string | null;
   status: string;
+  /** Sheet date used for month bucketing (Teron Datum / Važenje od). */
+  tableDate: string;
+  /** Same as tableDate (compat). */
   createdAt: string;
   companyName: string | null;
   distributorName: string | null;
@@ -234,7 +237,7 @@ export interface NewGrowthDevice {
 
 export interface NewGrowthResponse {
   month: string;
-  /** First selectable month (YYYY-MM) from earliest Device/Company createdAt. */
+  /** First selectable month (YYYY-MM) from earliest Device/Company tableDate. */
   earliestMonth: string;
   /** Last selectable month (YYYY-MM), currently 2030-12. */
   latestMonth: string;
@@ -243,7 +246,7 @@ export interface NewGrowthResponse {
   devices: NewGrowthDevice[];
 }
 
-/** Monthly new devices/companies (Device/Company createdAt in Europe/Belgrade month). */
+/** Monthly new devices/companies by Teron sheet date (Europe/Belgrade month). */
 export async function getDevicesNewGrowth(month?: string): Promise<NewGrowthResponse> {
   const res = await api.get<NewGrowthResponse>(`${DEVICES_ENDPOINT}/new-growth`, {
     params: month ? { month } : undefined,

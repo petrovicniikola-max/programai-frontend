@@ -196,7 +196,8 @@ export const DEFAULT_TEXTS: Record<string, string> = {
 
   // New clients (monthly growth after Teron upload)
   'newClients.title': 'Novi klijenti',
-  'newClients.description': 'Mesečni rast uređaja i korisnika posle Teron uploada (prvo pojavljivanje).',
+  'newClients.description':
+    'Mesečni rast uređaja i korisnika po datumu iz Teron tabele (Datum / Važenje od), ne po trenutku uvoza.',
   'newClients.card.title': 'Novi uređaji i korisnici',
   'newClients.card.companies': 'Korisnici: {count}',
   'newClients.months': 'Mesec i godina',
@@ -211,7 +212,8 @@ export const DEFAULT_TEXTS: Record<string, string> = {
   'newClients.th.company': 'Korisnik',
   'newClients.th.distributor': 'Distributer',
   'newClients.th.status': 'Status',
-  'newClients.th.createdAt': 'Datum kreiranja',
+  'newClients.th.createdAt': 'Datum',
+  'newClients.th.tableDate': 'Datum',
 
   // Sales
   'sales.title': 'Prodaja',

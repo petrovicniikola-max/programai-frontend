@@ -205,7 +205,7 @@ export default function NewClientsPage() {
                     {txt('newClients.th.status')}
                   </th>
                   <th className="px-4 py-2 text-left font-medium text-zinc-500 dark:text-zinc-400">
-                    {txt('newClients.th.createdAt')}
+                    {txt('newClients.th.tableDate')}
                   </th>
                 </tr>
               </thead>
@@ -229,7 +229,7 @@ export default function NewClientsPage() {
                     </td>
                     <td className="px-4 py-2 text-zinc-600 dark:text-zinc-400">{d.status}</td>
                     <td className="px-4 py-2 text-zinc-600 dark:text-zinc-400">
-                      {fmtDateTime(d.createdAt)}
+                      {fmtDateTime(d.tableDate || d.createdAt)}
                     </td>
                   </tr>
                 ))}
