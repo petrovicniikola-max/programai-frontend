@@ -1,10 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { getDevicesNewGrowth } from '@/lib/api';
 import { useTexts } from '@/lib/use-texts';
+
+const FALLBACK_LATEST = '2030-12';
 
 function belgradeMonthKey(date = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -17,28 +19,25 @@ function belgradeMonthKey(date = new Date()): string {
   return `${year}-${month}`;
 }
 
-/** Past calendar months including the current Belgrade month (newest first). */
-function pastMonthKeys(count = 24): string[] {
-  const [y, m] = belgradeMonthKey().split('-').map(Number);
-  const keys: string[] = [];
-  for (let i = 0; i < count; i++) {
-    let year = y;
-    let month = m - i;
-    while (month <= 0) {
-      month += 12;
-      year -= 1;
-    }
-    keys.push(`${year}-${String(month).padStart(2, '0')}`);
-  }
-  return keys;
+function parseMonthKey(key: string): { year: number; month: number } | null {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(key);
+  if (!match) return null;
+  return { year: Number(match[1]), month: Number(match[2]) };
 }
 
-function monthLabel(key: string): string {
-  const [year, month] = key.split('-').map(Number);
-  if (!year || !month) return key;
-  const label = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('sr-Latn', {
+function toMonthKey(year: number, month: number): string {
+  return `${year}-${String(month).padStart(2, '0')}`;
+}
+
+function clampMonthKey(key: string, earliest: string, latest: string): string {
+  if (key < earliest) return earliest;
+  if (key > latest) return latest;
+  return key;
+}
+
+function monthName(month: number): string {
+  const label = new Date(Date.UTC(2000, month - 1, 1)).toLocaleDateString('sr-Latn', {
     month: 'long',
-    year: 'numeric',
   });
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
@@ -49,10 +48,12 @@ function fmtDateTime(iso: string): string {
   return d.toLocaleString('sr-Latn', { timeZone: 'Europe/Belgrade' });
 }
 
+const selectClass =
+  'rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100';
+
 export default function NewClientsPage() {
   const txt = useTexts();
-  const monthTabs = useMemo(() => pastMonthKeys(24), []);
-  const [monthFilter, setMonthFilter] = useState(() => monthTabs[0] ?? belgradeMonthKey());
+  const [monthFilter, setMonthFilter] = useState(() => belgradeMonthKey());
 
   const growth = useQuery({
     queryKey: ['devices-new-growth', monthFilter],
@@ -61,6 +62,47 @@ export default function NewClientsPage() {
 
   const data = growth.data;
   const devices = data?.devices ?? [];
+  const earliestMonth = data?.earliestMonth ?? monthFilter;
+  const latestMonth = data?.latestMonth ?? FALLBACK_LATEST;
+
+  // Keep selection inside API bounds once they arrive (first CRM datum → 2030-12).
+  useEffect(() => {
+    if (!data?.earliestMonth || !data?.latestMonth) return;
+    setMonthFilter((prev) => clampMonthKey(prev, data.earliestMonth, data.latestMonth));
+  }, [data?.earliestMonth, data?.latestMonth]);
+
+  const selected = parseMonthKey(monthFilter) ?? parseMonthKey(belgradeMonthKey())!;
+
+  const yearOptions = useMemo(() => {
+    const from = parseMonthKey(earliestMonth)?.year ?? selected.year;
+    const to = parseMonthKey(latestMonth)?.year ?? 2030;
+    const years: number[] = [];
+    for (let y = from; y <= to; y++) years.push(y);
+    return years;
+  }, [earliestMonth, latestMonth, selected.year]);
+
+  const monthOptions = useMemo(() => {
+    const earliest = parseMonthKey(earliestMonth);
+    const latest = parseMonthKey(latestMonth);
+    const months: number[] = [];
+    for (let m = 1; m <= 12; m++) {
+      const key = toMonthKey(selected.year, m);
+      if (earliest && key < toMonthKey(earliest.year, earliest.month)) continue;
+      if (latest && key > toMonthKey(latest.year, latest.month)) continue;
+      months.push(m);
+    }
+    return months.length > 0 ? months : [selected.month];
+  }, [earliestMonth, latestMonth, selected.year, selected.month]);
+
+  function setYear(year: number) {
+    const next = clampMonthKey(toMonthKey(year, selected.month), earliestMonth, latestMonth);
+    setMonthFilter(next);
+  }
+
+  function setMonth(month: number) {
+    const next = clampMonthKey(toMonthKey(selected.year, month), earliestMonth, latestMonth);
+    setMonthFilter(next);
+  }
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -94,21 +136,39 @@ export default function NewClientsPage() {
         <h2 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
           {txt('newClients.months')}
         </h2>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {monthTabs.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setMonthFilter(key)}
-              className={`rounded-lg border px-3 py-2 text-sm ${
-                monthFilter === key
-                  ? 'border-emerald-600 bg-emerald-50 font-medium text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100'
-                  : 'border-zinc-200 dark:border-zinc-700'
-              }`}
+        <div className="mt-2 flex flex-wrap items-end gap-3">
+          <label className="block">
+            <span className="mb-1 block text-xs text-zinc-500 dark:text-zinc-400">
+              {txt('newClients.month')}
+            </span>
+            <select
+              className={selectClass}
+              value={selected.month}
+              onChange={(e) => setMonth(Number(e.target.value))}
             >
-              {monthLabel(key)}
-            </button>
-          ))}
+              {monthOptions.map((m) => (
+                <option key={m} value={m}>
+                  {monthName(m)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs text-zinc-500 dark:text-zinc-400">
+              {txt('newClients.year')}
+            </span>
+            <select
+              className={selectClass}
+              value={selected.year}
+              onChange={(e) => setYear(Number(e.target.value))}
+            >
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </section>
 
