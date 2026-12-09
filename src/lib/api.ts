@@ -222,6 +222,31 @@ export async function getDevices(params?: {
   return res.data;
 }
 
+export interface NewGrowthDevice {
+  id: string;
+  serialNo: string;
+  name: string | null;
+  status: string;
+  createdAt: string;
+  companyName: string | null;
+  distributorName: string | null;
+}
+
+export interface NewGrowthResponse {
+  month: string;
+  newDevicesCount: number;
+  newCompaniesCount: number;
+  devices: NewGrowthDevice[];
+}
+
+/** Monthly new devices/companies (Device/Company createdAt in Europe/Belgrade month). */
+export async function getDevicesNewGrowth(month?: string): Promise<NewGrowthResponse> {
+  const res = await api.get<NewGrowthResponse>(`${DEVICES_ENDPOINT}/new-growth`, {
+    params: month ? { month } : undefined,
+  });
+  return res.data;
+}
+
 export async function getLicences(params?: {
   companyId?: string;
   status?: string;
