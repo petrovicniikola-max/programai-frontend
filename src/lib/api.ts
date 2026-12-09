@@ -234,6 +234,10 @@ export interface NewGrowthDevice {
 
 export interface NewGrowthResponse {
   month: string;
+  /** First selectable month (YYYY-MM) from earliest Device/Company createdAt. */
+  earliestMonth: string;
+  /** Last selectable month (YYYY-MM), currently 2030-12. */
+  latestMonth: string;
   newDevicesCount: number;
   newCompaniesCount: number;
   devices: NewGrowthDevice[];
