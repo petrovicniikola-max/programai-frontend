@@ -38,7 +38,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
     labelKey: 'nav.group.clients',
     items: [
       { href: '/clients', labelKey: 'nav.clients', resourceKey: 'clients' },
-      { href: '/clients/new', labelKey: 'nav.newClients', resourceKey: 'devices' },
+      { href: '/clients/new', labelKey: 'nav.newClients', resourceKey: 'newClients' },
       { href: '/sales', labelKey: 'nav.sales', resourceKey: 'sales' },
     ],
   },
@@ -107,7 +107,7 @@ const ROUTE_RESOURCE_RULES: { prefix: string; resource: string }[] = [
   { prefix: '/todo', resource: 'todo' },
   { prefix: '/tickets', resource: 'tickets' },
   { prefix: '/sales', resource: 'sales' },
-  { prefix: '/clients/new', resource: 'devices' },
+  { prefix: '/clients/new', resource: 'newClients' },
   { prefix: '/clients', resource: 'clients' },
   { prefix: '/devices', resource: 'devices' },
   { prefix: '/distributors', resource: 'distributors' },
