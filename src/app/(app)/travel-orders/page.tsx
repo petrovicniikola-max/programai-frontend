@@ -165,14 +165,36 @@ function errorMessage(err: unknown): string {
   return 'Nalog nije sačuvan.';
 }
 
+async function blobErrorMessage(err: unknown): Promise<string> {
+  const data = (err as { response?: { data?: unknown } })?.response?.data;
+  if (typeof Blob !== 'undefined' && data instanceof Blob) {
+    const text = await data.text();
+    try {
+      const parsed = JSON.parse(text) as { message?: string | string[] };
+      if (Array.isArray(parsed.message)) return parsed.message.join(' ');
+      if (typeof parsed.message === 'string' && parsed.message) return parsed.message;
+    } catch {
+      if (text.trim()) return text.trim();
+    }
+  }
+  const fallback = errorMessage(err);
+  return fallback === 'Nalog nije sačuvan.' ? 'Preuzimanje dokumenta nije uspelo.' : fallback;
+}
+
 async function downloadDoc(id: string, kind: 'nalog' | 'odluka', filename: string) {
-  const res = await api.get(`/travel-orders/${id}/${kind}`, { responseType: 'blob' });
-  const url = URL.createObjectURL(res.data);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  try {
+    const res = await api.get(`/travel-orders/${id}/${kind}`, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    window.alert(await blobErrorMessage(err));
+  }
 }
 
 export default function TravelOrdersPage() {
