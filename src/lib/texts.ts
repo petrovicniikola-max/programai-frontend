@@ -194,6 +194,23 @@ export const DEFAULT_TEXTS: Record<string, string> = {
   'clients.btn.addContact': 'Dodaj kontakt',
   'clients.users.search.placeholder': 'Pretraži korisnike (naziv, grad, PIB, MB)…',
 
+  // New clients (monthly growth after Teron upload)
+  'newClients.title': 'Novi klijenti',
+  'newClients.description': 'Mesečni rast uređaja i korisnika posle Teron uploada (prvo pojavljivanje).',
+  'newClients.card.title': 'Novi uređaji i korisnici',
+  'newClients.card.companies': 'Korisnici: {count}',
+  'newClients.months': 'Mesec',
+  'newClients.list.title': 'Novi uređaji',
+  'newClients.loading': 'Učitavanje…',
+  'newClients.error': 'Učitavanje nije uspelo.',
+  'newClients.empty': 'Nema novih uređaja u izabranom mesecu.',
+  'newClients.th.serial': 'Serijski broj',
+  'newClients.th.name': 'Naziv',
+  'newClients.th.company': 'Korisnik',
+  'newClients.th.distributor': 'Distributer',
+  'newClients.th.status': 'Status',
+  'newClients.th.createdAt': 'Datum kreiranja',
+
   // Sales
   'sales.title': 'Prodaja',
   'sales.tab.calls': 'Pozivi',
@@ -380,6 +397,7 @@ export const DEFAULT_TEXTS: Record<string, string> = {
   'nav.tickets': 'Tiketi',
   'nav.sales': 'Prodaja',
   'nav.clients': 'Korisnici',
+  'nav.newClients': 'Novi klijenti',
   'nav.devices': 'Uređaji',
   'nav.distributors': 'Distributeri',
   'nav.subDistributors': 'Pod-distributeri',
