@@ -231,8 +231,17 @@ export interface NewGrowthDevice {
   tableDate: string;
   /** Same as tableDate (compat). */
   createdAt: string;
+  companyId?: string | null;
   companyName: string | null;
   distributorName: string | null;
+  /** True when company first appeared in the selected month. */
+  isNewCompany: boolean;
+}
+
+export interface ChurnedCompany {
+  id: string;
+  name: string;
+  lastValidTo: string;
 }
 
 export interface NewGrowthResponse {
@@ -242,8 +251,12 @@ export interface NewGrowthResponse {
   /** Last selectable month (YYYY-MM), currently 2030-12. */
   latestMonth: string;
   newDevicesCount: number;
+  /** Distinct new companies among new devices this month. */
   newCompaniesCount: number;
   devices: NewGrowthDevice[];
+  /** Companies whose last Teron licence validTo fell in this month. */
+  churnedCompaniesCount: number;
+  churnedCompanies: ChurnedCompany[];
 }
 
 /** Monthly new devices/companies by Teron sheet date (Europe/Belgrade month). */
